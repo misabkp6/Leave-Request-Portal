@@ -1,0 +1,361 @@
+@model LeaveRequestPortal.Models.ViewModels.LeaveRequestCreateViewModel
+@{
+    ViewData["Title"] = "New Leave Request";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    <i class="fas fa-plus me-3"></i>New Leave Request
+                </h1>
+                <p class="page-subtitle">Submit a new leave request for approval</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-action="Index" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Requests
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <!-- Leave Request Form -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>Request Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" id="leaveRequestForm">
+                        <!-- Hidden fields -->
+                        @Html.HiddenFor(m => m.LeaveRequest.UserId)
+                        
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="LeaveRequest.LeaveType" class="form-label">
+                                        <i class="fas fa-tags me-2"></i>Leave Type <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="LeaveRequest.LeaveType" class="form-select" id="leaveTypeSelect">
+                                        <option value="">Select Leave Type</option>
+                                        <option value="1">Annual Leave</option>
+                                        <option value="2">Sick Leave</option>
+                                        <option value="3">Personal Leave</option>
+                                        <option value="4">Maternity Leave</option>
+                                        <option value="5">Paternity Leave</option>
+                                        <option value="6">Emergency Leave</option>
+                                        <option value="7">Study Leave</option>
+                                        <option value="8">Unpaid Leave</option>
+                                    </select>
+                                    <span asp-validation-for="LeaveRequest.LeaveType" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-clock me-2"></i>Duration Type
+                                    </label>
+                                    <div class="form-check">
+                                        <input asp-for="LeaveRequest.IsHalfDay" class="form-check-input" type="checkbox" id="halfDayCheck">
+                                        <label class="form-check-label" for="halfDayCheck">
+                                            Half Day Leave
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="LeaveRequest.FromDate" class="form-label">
+                                        <i class="fas fa-calendar-alt me-2"></i>Start Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="LeaveRequest.FromDate" class="form-control" type="date" id="startDate" />
+                                    <span asp-validation-for="LeaveRequest.FromDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="LeaveRequest.ToDate" class="form-label">
+                                        <i class="fas fa-calendar-alt me-2"></i>End Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="LeaveRequest.ToDate" class="form-control" type="date" id="endDate" />
+                                    <span asp-validation-for="LeaveRequest.ToDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="halfDayOptions" style="display: none;">
+                            <div class="form-group">
+                                <label asp-for="LeaveRequest.HalfDayPeriod" class="form-label">
+                                    <i class="fas fa-sun me-2"></i>Half Day Period
+                                </label>
+                                <select asp-for="LeaveRequest.HalfDayPeriod" class="form-select">
+                                    <option value="">Select Period</option>
+                                    <option value="Morning">Morning (First Half)</option>
+                                    <option value="Afternoon">Afternoon (Second Half)</option>
+                                </select>
+                                <span asp-validation-for="LeaveRequest.HalfDayPeriod" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="LeaveRequest.Reason" class="form-label">
+                                <i class="fas fa-comment me-2"></i>Reason <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="LeaveRequest.Reason" class="form-control" rows="4" 
+                                      placeholder="Please provide a detailed reason for your leave request..."></textarea>
+                            <span asp-validation-for="LeaveRequest.Reason" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="LeaveRequest.EmergencyContact" class="form-label">
+                                        <i class="fas fa-user me-2"></i>Emergency Contact
+                                    </label>
+                                    <input asp-for="LeaveRequest.EmergencyContact" class="form-control" 
+                                           placeholder="Emergency contact person" />
+                                    <span asp-validation-for="LeaveRequest.EmergencyContact" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="LeaveRequest.ContactNumber" class="form-label">
+                                        <i class="fas fa-phone me-2"></i>Contact Number
+                                    </label>
+                                    <input asp-for="LeaveRequest.ContactNumber" class="form-control" 
+                                           placeholder="Phone number during leave" />
+                                    <span asp-validation-for="LeaveRequest.ContactNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-paperclip me-2"></i>Attachment (Optional)
+                            </label>
+                            <input type="file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+                            <small class="form-text text-muted">
+                                Supported formats: PDF, DOC, DOCX, JPG, PNG. Max size: 5MB
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted">Total Working Days: </span>
+                                <span id="totalDays" class="fw-bold text-primary">0</span>
+                            </div>
+                            <div>
+                                <a asp-action="Index" class="btn btn-secondary me-2">
+                                    <i class="fas fa-times me-1"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Request
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Balance Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Leave Balance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-medium">Annual Leave</span>
+                            <span class="badge bg-success">@Model.AnnualLeaveBalance days</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: @((Model.AnnualLeaveBalance / 25) * 100)%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-medium">Sick Leave</span>
+                            <span class="badge bg-info">@Model.SickLeaveBalance days</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" role="progressbar" 
+                                 style="width: @((Model.SickLeaveBalance / 10) * 100)%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-medium">Personal Leave</span>
+                            <span class="badge bg-warning">@Model.PersonalLeaveBalance days</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" role="progressbar" 
+                                 style="width: @((Model.PersonalLeaveBalance / 5) * 100)%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Tips
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Submit requests at least 2 weeks in advance
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Provide detailed reasons for better approval chances
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Check your leave balance before submitting
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Include emergency contact information
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Handle half-day checkbox
+            $('#halfDayCheck').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#halfDayOptions').show();
+                    $('#endDate').val($('#startDate').val());
+                    $('#endDate').prop('disabled', true);
+                    // Make HalfDayPeriod required when half-day is checked
+                    $('select[name="LeaveRequest.HalfDayPeriod"]').prop('required', true);
+                } else {
+                    $('#halfDayOptions').hide();
+                    $('#endDate').prop('disabled', false);
+                    // Remove HalfDayPeriod requirement when half-day is unchecked
+                    $('select[name="LeaveRequest.HalfDayPeriod"]').prop('required', false);
+                    $('select[name="LeaveRequest.HalfDayPeriod"]').val('');
+                }
+                calculateDays();
+            });
+
+            // Form validation before submit
+            $('#leaveRequestForm').on('submit', function(e) {
+                const isHalfDay = $('#halfDayCheck').is(':checked');
+                const halfDayPeriod = $('select[name="LeaveRequest.HalfDayPeriod"]').val();
+                
+                // Clear previous validation errors
+                $('.custom-validation-error').remove();
+                
+                if (isHalfDay && !halfDayPeriod) {
+                    e.preventDefault();
+                    $('select[name="LeaveRequest.HalfDayPeriod"]').after('<span class="text-danger custom-validation-error">The Half Day Period field is required.</span>');
+                    $('select[name="LeaveRequest.HalfDayPeriod"]').focus();
+                    return false;
+                }
+            });
+
+            // Calculate working days
+            function calculateDays() {
+                const startDate = new Date($('#startDate').val());
+                const endDate = new Date($('#endDate').val());
+                const isHalfDay = $('#halfDayCheck').is(':checked');
+
+                if (startDate && endDate && startDate <= endDate) {
+                    if (isHalfDay) {
+                        $('#totalDays').text('0.5');
+                    } else {
+                        let workingDays = 0;
+                        const currentDate = new Date(startDate);
+                        
+                        while (currentDate <= endDate) {
+                            const dayOfWeek = currentDate.getDay();
+                            if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Not Sunday or Saturday
+                                workingDays++;
+                            }
+                            currentDate.setDate(currentDate.getDate() + 1);
+                        }
+                        
+                        $('#totalDays').text(workingDays);
+                    }
+                } else {
+                    $('#totalDays').text('0');
+                }
+            }
+
+            // Bind date change events
+            $('#startDate, #endDate').change(calculateDays);
+
+            // Set minimum date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const minDate = tomorrow.toISOString().split('T')[0];
+            $('#startDate, #endDate').attr('min', minDate);
+
+            // Update end date when start date changes
+            $('#startDate').change(function() {
+                const startDate = $(this).val();
+                $('#endDate').attr('min', startDate);
+                if ($('#endDate').val() < startDate) {
+                    $('#endDate').val(startDate);
+                }
+                calculateDays();
+            });
+
+            // Show available balance based on leave type
+            $('#leaveTypeSelect').change(function() {
+                const selectedType = $(this).val();
+                let balance = 0;
+                
+                switch(selectedType) {
+                    case '1': // Annual
+                        balance = @Model.AnnualLeaveBalance;
+                        break;
+                    case '2': // Sick
+                        balance = @Model.SickLeaveBalance;
+                        break;
+                    case '3': // Personal
+                        balance = @Model.PersonalLeaveBalance;
+                        break;
+                    default:
+                        balance = 999; // Unlimited for other types
+                }
+                
+                if (balance < 999) {
+                    $('#balanceWarning').remove();
+                    $(this).after(`<small id="balanceWarning" class="form-text text-info">Available balance: ${balance} days</small>`);
+                } else {
+                    $('#balanceWarning').remove();
+                }
+            });
+        });
+    </script>
+}

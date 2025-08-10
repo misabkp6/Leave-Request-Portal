@@ -1,0 +1,274 @@
+@model LeaveRequestPortal.Models.ViewModels.ManagerDashboardViewModel
+@{
+    ViewData["Title"] = User.IsInRole("Admin") ? "Admin Dashboard" : "Manager Dashboard";
+}
+
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="page-title">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <i class="fas fa-crown me-3 text-warning"></i><text>Admin Dashboard</text>
+                    }
+                    else
+                    {
+                        <i class="fas fa-users-cog me-3"></i><text>Manager Dashboard</text>
+                    }
+                </h1>
+                <p class="page-subtitle">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        @:System administration and organization-wide leave management
+                    }
+                    else
+                    {
+                        @:Manage your team's leave requests and monitor team availability
+                    }
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a asp-controller="Reports" asp-action="TeamReport" class="btn btn-warning btn-lg">
+                    <i class="fas fa-chart-bar me-2"></i>@(User.IsInRole("Admin") ? "System Report" : "Team Report")
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="card-number">@Model.TeamSize</div>
+                <div class="card-title">Team Members</div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="dashboard-card warning">
+                <div class="card-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="card-number">@Model.PendingApprovals</div>
+                <div class="card-title">Pending Approvals</div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="dashboard-card info">
+                <div class="card-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="card-number">@Model.TeamUpcomingLeaves.Count</div>
+                <div class="card-title">Upcoming Team Leaves</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Pending Approvals -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Pending Approvals
+                        @if (Model.PendingApprovals > 0)
+                        {
+                            <span class="badge bg-warning ms-2">@Model.PendingApprovals</span>
+                        }
+                    </h5>
+                    <a asp-controller="LeaveRequest" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                        View All Requests
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (Model.PendingRequests.Any())
+                    {
+                        @foreach (var request in Model.PendingRequests)
+                        {
+                            <div class="border rounded p-3 mb-3">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="me-3">
+                                                <i class="fas fa-user-circle fa-2x text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">@request.User.FullName</h6>
+                                                <small class="text-muted">@request.User.Position</small>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <small class="text-muted">Leave Type:</small>
+                                                <div><span class="badge bg-secondary">@request.LeaveTypeDisplay</span></div>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <small class="text-muted">Period:</small>
+                                                <div>@request.FromDate.ToString("MMM dd") - @request.ToDate.ToString("MMM dd, yyyy")</div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">Reason:</small>
+                                            <div>@request.Reason</div>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">Days: @request.WorkingDaysRequested | Applied: @request.AppliedDate.ToString("MMM dd, yyyy")</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-md-end">
+                                        <div class="btn-group-vertical" role="group">
+                                            <button type="button" class="btn btn-success btn-sm mb-2" onclick="showApprovalModal(@request.Id, '@request.User.FullName', 'approve')">
+                                                <i class="fas fa-check me-1"></i>Approve
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm mb-2" onclick="showApprovalModal(@request.Id, '@request.User.FullName', 'reject')">
+                                                <i class="fas fa-times me-1"></i>Reject
+                                            </button>
+                                            <a asp-controller="LeaveRequest" asp-action="Details" asp-route-id="@request.Id" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-eye me-1"></i>Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                            <p>No pending approvals</p>
+                            <small>Great! Your team is all caught up.</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Summary -->
+        <div class="col-lg-4 mb-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Team Members
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TeamMembers.Any())
+                    {
+                        @foreach (var member in Model.TeamMembers)
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-user-circle fa-2x text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold">@member.FullName</div>
+                                    <small class="text-muted">@member.Position</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-success">@member.AnnualLeaveBalance</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-3 text-muted">
+                            <i class="fas fa-user-plus fa-2x mb-2"></i>
+                            <p class="mb-0">No team members</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Upcoming Team Leaves -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Upcoming Leaves
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TeamUpcomingLeaves.Any())
+                    {
+                        @foreach (var leave in Model.TeamUpcomingLeaves)
+                        {
+                            <div class="mb-3 p-2 border rounded">
+                                <div class="fw-bold">@leave.User.FullName</div>
+                                <div class="small">
+                                    <span class="badge bg-secondary me-1">@leave.LeaveTypeDisplay</span>
+                                    @leave.FromDate.ToString("MMM dd") - @leave.ToDate.ToString("MMM dd")
+                                </div>
+                                <div class="small text-muted">
+                                    @leave.WorkingDaysRequested days | Starts in @((leave.FromDate - DateTime.Today).Days) days
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-3 text-muted">
+                            <i class="fas fa-calendar-times fa-2x mb-2"></i>
+                            <p class="mb-0">No upcoming leaves</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approval Modal -->
+<div class="modal fade" id="approvalModal" tabindex="-1" aria-labelledby="approvalModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approvalModalLabel">Confirm Action</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="approvalForm" method="post">
+                <div class="modal-body">
+                    <p id="approvalMessage"></p>
+                    <div class="mb-3">
+                        <label for="comments" class="form-label">Comments (Optional)</label>
+                        <textarea class="form-control" id="comments" name="comments" rows="3" placeholder="Add any comments..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn" id="confirmButton">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showApprovalModal(requestId, employeeName, action) {
+            const modal = new bootstrap.Modal(document.getElementById('approvalModal'));
+            const form = document.getElementById('approvalForm');
+            const message = document.getElementById('approvalMessage');
+            const confirmButton = document.getElementById('confirmButton');
+            
+            if (action === 'approve') {
+                form.action = '/LeaveRequest/Approve/' + requestId;
+                message.textContent = `Are you sure you want to approve ${employeeName}'s leave request?`;
+                confirmButton.textContent = 'Approve';
+                confirmButton.className = 'btn btn-success';
+            } else {
+                form.action = '/LeaveRequest/Reject/' + requestId;
+                message.textContent = `Are you sure you want to reject ${employeeName}'s leave request?`;
+                confirmButton.textContent = 'Reject';
+                confirmButton.className = 'btn btn-danger';
+            }
+            
+            modal.show();
+        }
+    </script>
+}

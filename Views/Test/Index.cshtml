@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Footer Test";
+    Layout = "_LandingLayout";
+}
+
+<style>
+    .test-section {
+        background: #f8f9fa;
+        padding: 50px 0;
+        margin: 20px 0;
+    }
+    
+    .content-box {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin: 20px 0;
+    }
+</style>
+
+<div class="container" style="margin-top: 100px;">
+    <h1>Footer Position Test Page</h1>
+    
+    <div class="test-section">
+        <div class="container">
+            <div class="content-box">
+                <h2>Section 1</h2>
+                <p>This is some test content to see how the footer behaves.</p>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="container">
+            <div class="content-box">
+                <h2>Section 2</h2>
+                <p>More content here to test the footer positioning.</p>
+                <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="container">
+            <div class="content-box">
+                <h2>Section 3 (Last Section)</h2>
+                <p>This is the last section before the footer should appear.</p>
+                <p>The footer should appear RIGHT AFTER this section, not overlapping or floating.</p>
+                <div class="alert alert-info">
+                    <strong>Expected:</strong> Footer should be directly below this box with proper spacing.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
